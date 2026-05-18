@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI-Tools - 我的 AI 工具集</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        /* 顶部导航 */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 60px 20px 40px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        header h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        header p {
+            color: #888;
+            font-size: 15px;
+        }
+        header .stats {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 13px;
+            color: #666;
+        }
+        .stats span { color: #667eea; font-weight: bold; }
+
+        /* 工具网格 */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(102,126,234,0.3);
+            box-shadow: 0 8px 32px rgba(102,126,234,0.12);
+        }
+        .card:hover::before { opacity: 1; }
+        .card-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+        .card h3 { font-size: 17px; margin-bottom: 6px; color: #fff; }
+        .card p { font-size: 13px; color: #888; line-height: 1.5; margin-bottom: 12px; }
+        .card .status {
+            display: inline-block;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .status-dev { background: rgba(255,193,7,0.15); color: #ffc107; }
+        .status-ready { background: rgba(76,175,80,0.15); color: #4caf50; }
+        .status-plan { background: rgba(158,158,158,0.15); color: #9e9e9e; }
+        .card .tag {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(102,126,234,0.1);
+            color: #667eea;
+            margin-right: 4px;
+            margin-top: 8px;
+        }
+        .card .enter-btn {
+            margin-top: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #667eea;
+            font-weight: 500;
+        }
+        .enter-btn .arrow { transition: transform 0.2s; }
+        .card:hover .enter-btn .arrow { transform: translateX(4px); }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #555;
+        }
+        .empty-state .big-icon { font-size: 64px; margin-bottom: 16px; }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #444;
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        @media (max-width: 640px) {
+            header h1 { font-size: 28px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AI-Tools</h1>
+    <p>我的 AI 工具集 · 持续更新中</p>
+    <div class="stats">
+        <div>工具总数 <span id="toolCount">0</span></div>
+        <div>已上线 <span id="onlineCount">0</span></div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="grid" id="toolGrid">
+        <!-- 工具卡片由 JS 动态渲染 -->
+    </div>
+</div>
+
+<footer>
+    kimliang63/AI-tools &middot; GitHub Pages
+</footer>
+
+<script>
+const tools = [
+    {
+        id: 'chatbot',
+        name: '智能聊天助手',
+        desc: '基于 LLM 的智能对话机器人，支持多轮对话和上下文记忆。',
+        icon: '&#129302;',
+        color: '#667eea',
+        status: 'plan',
+        statusText: '规划中',
+        tags: ['LLM', 'ChatGPT'],
+        path: 'tools/chatbot/'
+    },
+    {
+        id: 'img2txt',
+        name: '图片转文字',
+        desc: 'OCR 图片文字识别工具，支持中英文、表格、手写体。',
+        icon: '&#128247;',
+        color: '#764ba2',
+        status: 'plan',
+        statusText: '规划中',
+        tags: ['OCR', 'Vision'],
+        path: 'tools/img2txt/'
+    },
+    {
+        id: 'translator',
+        name: 'AI 翻译助手',
+        desc: '多语言互译，支持 50+ 语言，保留原文格式。',
+        icon: '&#127758;',
+        color: '#4caf50',
+        status: 'plan',
+        statusText: '规划中',
+        tags: ['NLP', 'Translation'],
+        path: 'tools/translator/'
+    }
+];
+
+function renderTools() {
+    const grid = document.getElementById('toolGrid');
+    const statusMap = { 'plan': 'status-plan', 'dev': 'status-dev', 'ready': 'status-ready' };
+    const statusText = { 'plan': '规划中', 'dev': '开发中', 'ready': '已上线' };
+
+    grid.innerHTML = tools.map(t => `
+        <div class="card" onclick="location.href='${t.path}'">
+            <div class="card-icon" style="background:${t.color}22; color:${t.color}">
+                ${t.icon}
+            </div>
+            <h3>${t.name}</h3>
+            <p>${t.desc}</p>
+            <div>
+                <span class="status ${statusMap[t.status]}">${statusText[t.status]}</span>
+            </div>
+            <div>
+                ${t.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+            </div>
+            <div class="enter-btn">
+                进入工具 <span class="arrow">&#8594;</span>
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('toolCount').textContent = tools.length;
+    document.getElementById('onlineCount').textContent = tools.filter(t => t.status === 'ready').length;
+}
+
+renderTools();
+</script>
+</body>
+</html>
